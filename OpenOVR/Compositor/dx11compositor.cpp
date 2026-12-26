@@ -309,7 +309,7 @@ void DX11Compositor::CopyToSwapchain(const vr::Texture_t* texture, const vr::VRT
 	OOVR_FAILED_XR_ABORT(res = xrWaitSwapchainImage(chain, &waitInfo));
 
 	if (res == XR_TIMEOUT_EXPIRED)
-		OOVR_ABORTF("xrWaitSwapchainImage timeout");
+		OOVR_ABORT("xrWaitSwapchainImage timeout");
 
 	// Copy the source to the destination image
 	D3D11_BOX sourceRegion;
@@ -350,7 +350,7 @@ void DX11Compositor::CopyToSwapchain(const vr::Texture_t* texture, const vr::VRT
 		context->RSGetState(&pRSState);
 		context->RSSetState(nullptr);
 
-		D3D11_VIEWPORT viewport = CD3D11_VIEWPORT(src, swapchain_rtvs[currentIndex]);
+		D3D11_VIEWPORT viewport = { 0.0f, 0.0f, (float)srcDesc.Width, (float)srcDesc.Height, 0.0f, 1.0f };
 		context->RSSetViewports(1, &viewport);
 		D3D11_RECT rects[1];
 		rects[0].top = 0;

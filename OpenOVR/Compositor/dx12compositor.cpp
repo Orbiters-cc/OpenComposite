@@ -6,7 +6,9 @@
 
 #include <string>
 
+#ifdef _MSC_VER
 #include <atlbase.h>
+#endif
 
 #include <DirectXMath.h>
 #include <d3dcompiler.h>
@@ -213,7 +215,7 @@ void DX12Compositor::CopyToSwapchain(const vr::Texture_t* texture, const vr::VRT
 	OOVR_FAILED_XR_ABORT(res = xrWaitSwapchainImage(chain, &waitInfo));
 
 	if (res == XR_TIMEOUT_EXPIRED)
-		OOVR_ABORTF("xrWaitSwapchainImage timeout");
+		OOVR_ABORT("xrWaitSwapchainImage timeout");
 
 	// Copy the source to the destination image
 	D3D12_BOX sourceRegion;

@@ -240,7 +240,11 @@ void oovr_flush_safe()
 
 	int r;
 	do {
+#ifdef _WIN32
+		r = _commit(fd);
+#else
 		r = fsync(fd);
+#endif
 	} while (r < 0 && errno == EINTR);
 #endif
 }

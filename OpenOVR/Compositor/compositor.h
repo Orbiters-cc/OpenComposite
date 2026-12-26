@@ -3,7 +3,9 @@
 #include "generated/interfaces/vrtypes.h"
 #ifdef WIN32
 // Windows template libraries
+#ifdef _MSC_VER
 #include <atlbase.h>
+#endif
 #include <wrl/client.h>
 #endif
 

@@ -74,7 +74,7 @@ static bool ReadJson(const std::wstring& path, Json::Value& result)
 	std::wstring_convert<convert_type, wchar_t> converter;
 	const std::string real_path = converter.to_bytes(path);
 #else
-	const std::wstring& real_path = path;
+	const wchar_t* real_path = path.c_str();
 #endif
 
 #ifndef ANDROID

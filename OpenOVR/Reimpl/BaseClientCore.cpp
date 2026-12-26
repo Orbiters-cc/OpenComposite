@@ -18,7 +18,7 @@ using namespace vr;
 static std::wstring_convert<std::codecvt_utf8<wchar_t>> CHAR_CONV;
 
 #ifdef _WIN32
-#define APISTR(str) (str)
+#define APISTR(str) ((str).c_str())
 #else
 #define APISTR(str) (CHAR_CONV.to_bytes(str))
 #endif

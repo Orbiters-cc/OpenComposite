@@ -64,9 +64,15 @@ else ()
 	# In general using private symbols is a great idea, and it's something we'd want to do anyway.
 	# There is also -Bsymbolic set when linking the final shared library, see the bottom of this file
 	# FIXME the Vulkan functions still get exported, hopefully they won't fight with the application's ones.
-    add_definitions(-fvisibility=hidden)
-	add_compile_options(-Wall -Wextra -Wpedantic -pedantic-errors -Wno-unused-parameter -Wno-missing-field-initializers -Wno-format-security)
+	# (Not for RC: windres knows none of the compiler's options.)
+	add_compile_options("$<$<NOT:$<COMPILE_LANGUAGE:RC>>:-fvisibility=hidden;-Wall;-Wextra;-Wpedantic;-pedantic-errors;-Wno-unused-parameter;-Wno-missing-field-initializers;-Wno-format-security>")
 	set(ERROR_ON_WARNING_FLAG -Werror)
+endif ()
+if (MINGW)
+	# Only defined by itself with the compiler's extensions, which are off
+	add_compile_definitions(WIN32)
+	# What the sources ask for with #pragma comment(lib), which GCC does not know
+	set(MINGW_LIBS d3dcompiler d3d11 d3d12 dxgi dxguid dbghelp shlwapi)
 endif ()
 if (ERROR_ON_WARNING)
 	add_compile_options(${ERROR_ON_WARNING_FLAG})
@@ -518,7 +524,12 @@ if (NOT WIN32)
 	target_link_libraries(OCOVR PUBLIC -Wl,--start-group OCCore DrvOpenXR -Wl,--end-group)
 else ()
 	# On Windows this isn't a problem since the linker knows how to figure this stuff out
-	target_link_libraries(OCOVR OCCore DrvOpenXR)
+	if (MINGW)
+		# GNU's linker looks at each library once, and these two need each other. Nothing of GCC's is left beside the DLL.
+		target_link_libraries(OCOVR -static -Wl,--start-group OCCore DrvOpenXR -Wl,--end-group ${MINGW_LIBS})
+	else ()
+		target_link_libraries(OCOVR OCCore DrvOpenXR)
+	endif ()
 endif ()
 
 # If we're on Linux, compile everything as position-independent
