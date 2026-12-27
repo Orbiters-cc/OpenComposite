@@ -140,12 +140,20 @@ int BaseOverlay::_BuildLayers(XrCompositionLayerBaseHeader* sceneLayer, XrCompos
 			// ... and use that to set the size of the overlay, as it will appear to the user
 			// Note we shouldn't do this when setting the texture, as the user may change the width of
 			//  the overlay without changing the texture.
-			overlay.layerQuad.size.width = overlay.widthMeters * overlay.overlayTransform[0][0];
-			overlay.layerQuad.size.height = overlay.widthMeters * overlay.overlayTransform[1][1] / aspect;
+			// The transform's columns are the overlay's axes, their lengths its scale. (overlayTransform is [row][column])
+			const MfMatrix4f& t = overlay.overlayTransform;
+			glm::mat3 axes;
+			glm::vec3 scale;
+			for (int column = 0; column < 3; column++) {
+				const vec3 axis(t[0][column], t[1][column], t[2][column]);
+				scale[column] = glm::length(axis);
+				axes[column] = scale[column] > 0 ? axis / scale[column] : axis;
+			}
+			overlay.layerQuad.size.width = overlay.widthMeters * scale.x;
+			overlay.layerQuad.size.height = overlay.widthMeters * scale.y / aspect;
 
 			// Finally, add it to the list of layers to be sent to LibOVR
-			overlay.layerQuad.pose = { { 0.f, 0.f, 0.f, 1.f },
-				{ overlay.overlayTransform[0][3], overlay.overlayTransform[1][3], overlay.overlayTransform[2][3] } };
+			overlay.layerQuad.pose = { G2X_quat(glm::normalize(glm::quat_cast(axes))), { t[0][3], t[1][3], t[2][3] } };
 
 			layerHeaders.push_back((XrCompositionLayerBaseHeader*)&overlay.layerQuad);
 		}
