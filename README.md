@@ -1,3 +1,12 @@
+> **This is a changed version of OpenComposite**, kept by Orbiters since December 2026 for [Obelisk](https://github.com/Orbiters-cc/Obelisk),
+> which runs Windows games on a Mac. It is not the original, and the people who make the original can't help with it:
+> theirs is at <https://gitlab.com/znixian/OpenOVR>. The changes are the commits of the branch `obelisk` after `cff07db7` of their branch `openxr`
+> (`git log cff07db7..obelisk`), each with its reason. The licence is the same, GPL-3.0 ([LICENSE.txt](LICENSE.txt)).
+>
+> In short: it builds with mingw-w64 (`scripts/mingw/build.sh`), questions of a game that ended it are answered, faults with overlays, the right eye of
+> multisampled texture arrays and the end of a session are mended, and a picture can go to Obelisk's VR runtime with one copy less.
+> It has been tried with a test program only, not with a real game or headset yet.
+
 # OpenComposite (OpenXR) - Play SteamVR games without SteamVR!
 [![Discord](https://img.shields.io/discord/499733750209314816.svg?style=for-the-badge&logo=discord&label=discord)](https://discord.gg/zYA6Tzs)
 [![AppVeyor](https://img.shields.io/appveyor/ci/ZNix/openovr.svg?style=for-the-badge&logo=appveyor)](https://ci.appveyor.com/project/ZNix/openovr)
