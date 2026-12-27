@@ -790,6 +790,13 @@ void XrBackend::PumpEvents()
 			}
 			case XR_SESSION_STATE_EXITING: {
 				OOVR_LOGF("Exiting");
+				// Without this the game would never hear of it: it would go on drawing pictures nobody takes.
+				if (!exitRequested) {
+					VREvent_t quit = { VREvent_Quit };
+					auto system = GetBaseSystem();
+					if (system)
+						system->_EnqueueEvent(quit);
+				}
 				break;
 			}
 			case XR_SESSION_STATE_LOSS_PENDING: {

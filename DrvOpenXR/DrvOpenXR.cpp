@@ -362,6 +362,7 @@ void DrvOpenXR::ShutdownSession()
 
 	if (currentBackend->sessionActive) {
 		// Hey it turns out that xrDestroySession can be called whenever - how convenient
+		currentBackend->exitRequested = true;
 		OOVR_FAILED_XR_ABORT(xrRequestExitSession(xr_session.get()));
 		int count = 0;
 		while (currentBackend->GetSessionState() != XR_SESSION_STATE_EXITING && count++ < 10) {
@@ -376,6 +377,8 @@ void DrvOpenXR::ShutdownSession()
 			currentBackend->PumpEvents();
 		}
 	}
+
+	currentBackend->exitRequested = false;
 
 	OOVR_FAILED_XR_ABORT(xrDestroySession(xr_session.get()));
 	xr_session.reset();

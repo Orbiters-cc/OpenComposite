@@ -37,6 +37,9 @@ public:
 	 */
 	bool sessionActive = false;
 
+	/** We asked for the session's end ourselves: to begin another one, or because the game shuts down */
+	bool exitRequested = false;
+
 	/**
 	 * To be called after xrCreateSession. Should only be used by DrvOpenXR.
 	 */
