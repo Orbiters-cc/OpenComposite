@@ -61,6 +61,8 @@ static const XrGraphicsApiSupportedFlags XR_SUPPORTED_GRAPHICS_API_VK = 0x0010;
  *
  * See https://github.com/microsoft/OpenXR-MixedReality/issues/32
  */
+#include "xr_take_picture.h"
+
 // From the registry, for the bundled headers are older than it
 #ifndef XR_FB_display_refresh_rate
 #define XR_FB_display_refresh_rate 1
@@ -92,6 +94,13 @@ public:
 	{
 		OOVR_FALSE_ABORT(pfnXrGetDisplayRefreshRateFB);
 		return pfnXrGetDisplayRefreshRateFB(session, displayRefreshRate);
+	}
+
+	bool xrTakePictureOBELISK_Available() { return pfnXrTakePictureOBELISK != nullptr; }
+	XrResult xrTakePictureOBELISK(XrSession session, const XrPictureTakenOBELISK* picture)
+	{
+		OOVR_FALSE_ABORT(pfnXrTakePictureOBELISK);
+		return pfnXrTakePictureOBELISK(session, picture);
 	}
 
 	bool handTrackingExtensionAvailable() { return pfnXrCreateHandTrackerExt != nullptr; }
@@ -224,6 +233,7 @@ public:
 private:
 	PFN_xrGetVisibilityMaskKHR pfnXrGetVisibilityMaskKHR = nullptr;
 	PFN_xrGetDisplayRefreshRateFB pfnXrGetDisplayRefreshRateFB = nullptr;
+	PFN_xrTakePictureOBELISK pfnXrTakePictureOBELISK = nullptr;
 	PFN_xrCreateHandTrackerEXT pfnXrCreateHandTrackerExt = nullptr;
 	PFN_xrDestroyHandTrackerEXT pfnXrDestroyHandTrackerExt = nullptr;
 	PFN_xrLocateHandJointsEXT pfnXrLocateHandJointsExt = nullptr;

@@ -27,6 +27,13 @@ public:
 	virtual ~Compositor();
 
 	void Invoke(const vr::Texture_t* texture, const vr::VRTextureBounds_t* bounds, XrSwapchainSubImage& subImage, std::optional<XruEye> eye = std::nullopt, vr::EVRSubmitFlags submitFlags = vr::Submit_Default);
+
+	/**
+	 * Hands the picture to the runtime straight from the game's texture, if there is a runtime that can do that and the
+	 * picture is a plain one. If this returns true, there's no swapchain to give it, and 'taken' goes with the eye's view.
+	 */
+	virtual bool Take(const vr::Texture_t* texture, const vr::VRTextureBounds_t* bounds, XruEye eye, XrPictureTakenOBELISK& taken) { return false; }
+
 	bool CalculateViewport(const vr::VRTextureBounds_t* bounds, int32_t width, int32_t height, bool supportsInvert, XrRect2Di& viewport);
 
 	virtual void InvokeCubemap(const vr::Texture_t* textures) = 0;

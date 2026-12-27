@@ -147,6 +147,43 @@ DX11Compositor::~DX11Compositor()
 	device->Release();
 }
 
+DXGI_FORMAT DX11Compositor::GetViewFormat(const DxgiFormatInfo& info, vr::EColorSpace colourSpace)
+{
+	switch (colourSpace) {
+	case vr::ColorSpace_Gamma:
+		return info.srgb;
+	case vr::ColorSpace_Linear:
+		return info.linear;
+	default:
+		// As per the docs for the auto mode, at eight bits per channel or less it assumes gamma
+		// (using such small channels for linear colour would result in significant banding)
+		return info.bpc > 8 ? info.linear : info.srgb;
+	}
+}
+
+bool DX11Compositor::Take(const vr::Texture_t* texture, const vr::VRTextureBounds_t* bounds, XruEye eye, XrPictureTakenOBELISK& taken)
+{
+	if (!xr_ext->xrTakePictureOBELISK_Available())
+		return false;
+
+	D3D11_TEXTURE2D_DESC desc;
+	((ID3D11Texture2D*)texture->handle)->GetDesc(&desc);
+	DxgiFormatInfo info = {};
+	if (desc.SampleDesc.Count > 1 || !GetFormatInfo(desc.Format, info))
+		return false;
+
+	taken = { XR_TYPE_PICTURE_TAKEN_OBELISK };
+	taken.viewIndex = (uint32_t)eye;
+	taken.texture = texture->handle;
+	taken.arraySlice = desc.ArraySize > 1 ? (uint32_t)eye : 0; // as CopyToSwapchain does it
+	taken.format = GetViewFormat(info, texture->eColorSpace);
+	CalculateViewport(bounds, (int32_t)desc.Width, (int32_t)desc.Height, true, taken.imageRect);
+	if (taken.format == DXGI_FORMAT_UNKNOWN || taken.imageRect.extent.width <= 0 || taken.imageRect.extent.height <= 0)
+		return false; // (a negative one is upside down)
+
+	return XR_SUCCEEDED(xr_ext->xrTakePictureOBELISK(xr_session.get(), &taken));
+}
+
 void DX11Compositor::CheckCreateSwapChain(const vr::Texture_t* texture, const vr::VRTextureBounds_t* bounds, bool cube)
 {
 	XrSwapchainCreateInfo& desc = createInfo;
@@ -204,25 +241,10 @@ void DX11Compositor::CheckCreateSwapChain(const vr::Texture_t* texture, const vr
 		if (!GetFormatInfo(srcDesc.Format, info)) {
 			OOVR_ABORTF("Unknown (by OC) DXGI texture format %d", srcDesc.Format);
 		}
-		bool useLinearFormat;
-		switch (texture->eColorSpace) {
-		case vr::ColorSpace_Gamma:
-			useLinearFormat = false;
-			break;
-		case vr::ColorSpace_Linear:
-			useLinearFormat = true;
-			break;
-		default:
-			// As per the docs for the auto mode, at eight bits per channel or less it assumes gamma
-			// (using such small channels for linear colour would result in significant banding)
-			useLinearFormat = info.bpc > 8;
-			break;
-		}
-
-		DXGI_FORMAT type = useLinearFormat ? info.linear : info.srgb;
+		DXGI_FORMAT type = GetViewFormat(info, texture->eColorSpace);
 
 		if (type == DXGI_FORMAT_UNKNOWN) {
-			OOVR_ABORTF("Invalid DXGI target format found: useLinear=%d type=DXGI_FORMAT_UNKNOWN fmt=%d", useLinearFormat, srcDesc.Format);
+			OOVR_ABORTF("Invalid DXGI target format found: colourSpace=%d type=DXGI_FORMAT_UNKNOWN fmt=%d", texture->eColorSpace, srcDesc.Format);
 		}
 
 		// Set aside the old format for checking later

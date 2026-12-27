@@ -108,6 +108,9 @@ private:
 	// The views for the two main eye layers
 	XrCompositionLayerProjectionView projectionViews[XruEyeCount];
 
+	// For those of the projectionViews whose picture the runtime has taken from the game's own texture
+	XrPictureTakenOBELISK picturesTaken[XruEyeCount] = {};
+
 	// Have we started rendering a frame yet? If not, calling xrEndFrame would result in an error
 	bool renderingFrame = false;
 

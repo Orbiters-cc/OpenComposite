@@ -11,6 +11,8 @@ public:
 	// Override
 	virtual void CopyToSwapchain(const vr::Texture_t* texture, const vr::VRTextureBounds_t* bounds, std::optional<XruEye> eye, vr::EVRSubmitFlags submitFlags) override;
 
+	virtual bool Take(const vr::Texture_t* texture, const vr::VRTextureBounds_t* bounds, XruEye eye, XrPictureTakenOBELISK& taken) override;
+
 	virtual void InvokeCubemap(const vr::Texture_t* textures) override;
 	virtual bool SupportsCubemap() override { return true; }
 
@@ -49,4 +51,7 @@ protected:
 	 * found, if not it returns false and leaves out in an undefined state.
 	 */
 	static bool GetFormatInfo(DXGI_FORMAT format, DxgiFormatInfo& out);
+
+	/// The format to read a texture in, following from what the game says about its colours
+	static DXGI_FORMAT GetViewFormat(const DxgiFormatInfo& info, vr::EColorSpace colourSpace);
 };

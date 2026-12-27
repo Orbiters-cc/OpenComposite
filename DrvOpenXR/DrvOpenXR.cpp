@@ -225,6 +225,9 @@ IBackend* DrvOpenXR::CreateOpenXRBackend(const char* startupInfo)
 	if (availableExtensions.count(XR_FB_DISPLAY_REFRESH_RATE_EXTENSION_NAME))
 		extensions.push_back(XR_FB_DISPLAY_REFRESH_RATE_EXTENSION_NAME);
 
+	if (availableExtensions.count(XR_OBELISK_TAKE_PICTURE_EXTENSION_NAME))
+		extensions.push_back(XR_OBELISK_TAKE_PICTURE_EXTENSION_NAME);
+
 	if (availableExtensions.count(XR_EXT_HAND_TRACKING_EXTENSION_NAME))
 		extensions.push_back(XR_EXT_HAND_TRACKING_EXTENSION_NAME);
 

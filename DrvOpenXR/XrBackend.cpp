@@ -469,8 +469,13 @@ void XrBackend::StoreEyeTexture(
 	Compositor& comp = *compPtr;
 
 	// If the session is inactive, we may be unable to write to the surface
-	if (sessionActive && renderingFrame)
-		comp.Invoke(texture, bounds, layer.subImage, (XruEye)eye, submitFlags);
+	if (sessionActive && renderingFrame) {
+		layer.next = nullptr;
+		if (comp.Take(texture, bounds, (XruEye)eye, picturesTaken[eye]))
+			layer.next = &picturesTaken[eye];
+		else
+			comp.Invoke(texture, bounds, layer.subImage, (XruEye)eye, submitFlags);
+	}
 
 	submittedEyeTextures = true;
 
@@ -533,7 +538,7 @@ void XrBackend::SubmitFrames(bool showSkybox, bool postPresent)
 		for (uint32_t i = 0; i < mainLayer.viewCount; ++i) {
 			XrCompositionLayerProjectionView& layer = projectionViews[i];
 			layer.type = XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW;
-			if (layer.subImage.swapchain == XR_NULL_HANDLE)
+			if (layer.subImage.swapchain == XR_NULL_HANDLE && !layer.next)
 				app_layer = nullptr;
 		}
 		submittedEyeTextures = false;
@@ -554,6 +559,10 @@ void XrBackend::SubmitFrames(bool showSkybox, bool postPresent)
 	info.layerCount = layer_count;
 
 	OOVR_FAILED_XR_SOFT_ABORT(xrEndFrame(xr_session.get(), &info));
+
+	// Pictures are taken for one frame only
+	for (XrCompositionLayerProjectionView& layer : projectionViews)
+		layer.next = nullptr;
 
 	BaseSystem* sys = GetUnsafeBaseSystem();
 	if (sys) {

@@ -31,6 +31,7 @@ XrExt::XrExt(XrGraphicsApiSupportedFlags apis, const std::vector<const char*>& e
 	bool hasHandTracking = false;
 	bool xdevSpace = false;
 	bool hasRefreshRate = false;
+	bool hasTakePicture = false;
 	for (const char* ext : extensions) {
 		if (strcmp(ext, XR_KHR_VISIBILITY_MASK_EXTENSION_NAME) == 0)
 			hasVisMask = true;
@@ -42,6 +43,8 @@ XrExt::XrExt(XrGraphicsApiSupportedFlags apis, const std::vector<const char*>& e
 			xdevSpace = true;
 		if (strcmp(ext, XR_FB_DISPLAY_REFRESH_RATE_EXTENSION_NAME) == 0)
 			hasRefreshRate = true;
+		if (strcmp(ext, XR_OBELISK_TAKE_PICTURE_EXTENSION_NAME) == 0)
+			hasTakePicture = true;
 	}
 
 #define XR_BIND(name, function) OOVR_FAILED_XR_ABORT(xrGetInstanceProcAddr(xr_instance, #name, (PFN_xrVoidFunction*)&this->function))
@@ -52,6 +55,9 @@ XrExt::XrExt(XrGraphicsApiSupportedFlags apis, const std::vector<const char*>& e
 
 	if (hasRefreshRate)
 		XR_BIND_OPT(xrGetDisplayRefreshRateFB, pfnXrGetDisplayRefreshRateFB);
+
+	if (hasTakePicture)
+		XR_BIND_OPT(xrTakePictureOBELISK, pfnXrTakePictureOBELISK);
 
 	if (hasHandTracking) {
 		XR_BIND(xrCreateHandTrackerEXT, pfnXrCreateHandTrackerExt);
