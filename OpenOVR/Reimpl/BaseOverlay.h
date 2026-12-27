@@ -537,8 +537,9 @@ public:
 	/** Show the virtual keyboard to accept input **/
 	vr::EVROverlayError ShowKeyboard(EGamepadTextInputMode eInputMode, EGamepadTextInputLineMode eLineInputMode, const char* pchDescription, uint32_t unCharMax, const char* pchExistingText, bool bUseMinimalMode, uint64_t uUserValue);
 
-	/** Placeholder method for submitting a KeyboardDone event when asked to show the keyboard since it is not implemented yet. **/
+	/** Placeholder method for submitting the event that ends the keyboard when asked to show it, since it is not implemented yet. **/
 	void SubmitPlaceholderKeyboardEvent(vr::EVREventType ev, VRKeyboard::eventDispatch_t eventDispatch, uint64_t userValue);
+	void SubmitKeyboardClosedGlobal(vr::VROverlayHandle_t ulOverlayHandle, uint64_t userValue);
 
 	/**
 	 * Show the virtual keyboard to accept input. In most cases, you should pass KeyboardFlag_Modal to enable modal overlay

@@ -852,10 +852,12 @@ EVROverlayError BaseOverlay::ShowKeyboardWithDispatch(EGamepadTextInputMode eInp
     const char* pchDescription, uint32_t unCharMax, const char* pchExistingText, bool bUseMinimalMode, uint64_t uUserValue,
     VRKeyboard::eventDispatch_t eventDispatch)
 {
-	// Submit a KeyboardDone event since the actual keyboard is not implemented yet.  This allows certain games to still proceed instead of crash.
-	SubmitPlaceholderKeyboardEvent(VREvent_KeyboardDone, eventDispatch, uUserValue);
-
-#ifndef OC_XR_PORT
+#ifdef OC_XR_PORT
+	// There is no keyboard yet: the game hears that the person closed it without typing, and finds the text as it was.
+	OOVR_LOG("The game asked for a keyboard; it is told that it was closed with nothing typed");
+	keyboardCache = pchExistingText ? pchExistingText : "";
+	SubmitPlaceholderKeyboardEvent(VREvent_KeyboardClosed, eventDispatch, uUserValue);
+#else
 	if (!BaseCompositor::dxcomp)
 		OOVR_ABORT("Keyboard currently only available on DX11 and DX10 games");
 
@@ -877,7 +879,7 @@ EVROverlayError BaseOverlay::ShowKeyboardWithDispatch(EGamepadTextInputMode eInp
 	return VROverlayError_None;
 }
 
-/** Placeholder method for submitting a KeyboardDone event when asked to show the keyboard since it is not implemented yet. **/
+/** Placeholder method for submitting the event that ends the keyboard when asked to show it, since it is not implemented yet. **/
 void BaseOverlay::SubmitPlaceholderKeyboardEvent(vr::EVREventType ev, VRKeyboard::eventDispatch_t eventDispatch, uint64_t userValue)
 {
 	VREvent_Keyboard_t data{};
@@ -889,6 +891,21 @@ void BaseOverlay::SubmitPlaceholderKeyboardEvent(vr::EVREventType ev, VRKeyboard
 	evt.data.keyboard = data;
 
 	eventDispatch(evt);
+}
+
+/** OpenVR 2 tells everyone besides, whoever the keyboard was for; its older event is deprecated. Older games pass over events they do not know. **/
+void BaseOverlay::SubmitKeyboardClosedGlobal(VROverlayHandle_t ulOverlayHandle, uint64_t userValue)
+{
+#ifdef OC_XR_PORT
+	VREvent_t evt = { 0 };
+	evt.eventType = VREvent_KeyboardClosed_Global;
+	evt.data.keyboard.uUserValue = userValue;
+	evt.data.keyboard.overlayHandle = ulOverlayHandle;
+
+	BaseSystem* sys = GetUnsafeBaseSystem();
+	if (sys)
+		sys->_EnqueueEvent(evt);
+#endif
 }
 
 EVROverlayError BaseOverlay::ShowKeyboard(EGamepadTextInputMode eInputMode, EGamepadTextInputLineMode eLineInputMode,
@@ -907,7 +924,10 @@ EVROverlayError BaseOverlay::ShowKeyboard(EGamepadTextInputMode eInputMode, EGam
 EVROverlayError BaseOverlay::ShowKeyboard(EGamepadTextInputMode eInputMode, EGamepadTextInputLineMode eLineInputMode, uint32_t unFlags,
     const char* pchDescription, uint32_t unCharMax, const char* pchExistingText, uint64_t uUserValue)
 {
-	STUBBED();
+	const bool minimal = unFlags & 1; // KeyboardFlag_Minimal
+	const EVROverlayError result = ShowKeyboard(eInputMode, eLineInputMode, pchDescription, unCharMax, pchExistingText, minimal, uUserValue);
+	SubmitKeyboardClosedGlobal(k_ulOverlayHandleInvalid, uUserValue);
+	return result;
 }
 EVROverlayError BaseOverlay::ShowKeyboardForOverlay(VROverlayHandle_t ulOverlayHandle,
     EGamepadTextInputMode eInputMode, EGamepadTextInputLineMode eLineInputMode,
@@ -927,23 +947,30 @@ EVROverlayError BaseOverlay::ShowKeyboardForOverlay(VROverlayHandle_t ulOverlayH
     EGamepadTextInputLineMode eLineInputMode, uint32_t unFlags, const char* pchDescription, uint32_t unCharMax,
     const char* pchExistingText, uint64_t uUserValue)
 {
-	STUBBED();
+	const bool minimal = unFlags & 1; // KeyboardFlag_Minimal
+	const EVROverlayError result = ShowKeyboardForOverlay(ulOverlayHandle, eInputMode, eLineInputMode, pchDescription, unCharMax, pchExistingText, minimal, uUserValue);
+	if (result == VROverlayError_None)
+		SubmitKeyboardClosedGlobal(ulOverlayHandle, uUserValue);
+	return result;
 }
 uint32_t BaseOverlay::GetKeyboardText(char* pchText, uint32_t cchText)
 {
 	string str = keyboard ? VRKeyboard::CHAR_CONV.to_bytes(keyboard->contents()) : keyboardCache;
 
-	// Since keyboard is not functional yet, return this default text (Adventurer because this fix was made specifically for Skyrim VR)
-	str = "Adventurer";
+	if (!pchText || cchText == 0)
+		return 0;
 
-	// FFS, strncpy is secure.
-	strncpy_s(pchText, cchText, str.c_str(), cchText);
-
-	// Ensure the array always ends in a NULL
-	pchText[cchText - 1] = 0;
+	// What does not fit is left out, but never half of a UTF-8 character
+	size_t length = std::min(str.length(), (size_t)cchText - 1);
+	if (length < str.length()) {
+		while (length > 0 && ((unsigned char)str[length] & 0xC0) == 0x80)
+			length--;
+	}
+	memcpy(pchText, str.c_str(), length);
+	pchText[length] = 0;
 
 	// TODO is this supposed to return the length of the string including or excluding the cchText limit?
-	return (uint32_t)strlen(pchText);
+	return (uint32_t)length;
 }
 void BaseOverlay::HideKeyboard()
 {
@@ -962,12 +989,10 @@ void BaseOverlay::HideKeyboard()
 }
 void BaseOverlay::SetKeyboardTransformAbsolute(ETrackingUniverseOrigin eTrackingOrigin, const HmdMatrix34_t* pmatTrackingOriginToKeyboardTransform)
 {
+#ifndef OC_XR_PORT // (there is no keyboard yet, so nothing to place)
 	if (!keyboard)
 		OOVR_ABORT("Cannot set keyboard position when the keyboard is closed!");
 
-#ifdef OC_XR_PORT
-	XR_STUBBED();
-#else
 	BaseCompositor* compositor = GetUnsafeBaseCompositor();
 	if (compositor && eTrackingOrigin != compositor->GetTrackingSpace()) {
 		OOVR_ABORTF("Origin mismatch - current %d, requested %d", compositor->GetTrackingSpace(), eTrackingOrigin);
@@ -978,7 +1003,9 @@ void BaseOverlay::SetKeyboardTransformAbsolute(ETrackingUniverseOrigin eTracking
 }
 void BaseOverlay::SetKeyboardPositionForOverlay(VROverlayHandle_t ulOverlayHandle, HmdRect2_t avoidRect)
 {
+#ifndef OC_XR_PORT // (there is no keyboard yet, so nothing to place)
 	STUBBED();
+#endif
 }
 EVROverlayError BaseOverlay::SetOverlayIntersectionMask(VROverlayHandle_t ulOverlayHandle, OOVR_VROverlayIntersectionMaskPrimitive_t* pMaskPrimitives, uint32_t unNumMaskPrimitives, uint32_t unPrimitiveSize)
 {
