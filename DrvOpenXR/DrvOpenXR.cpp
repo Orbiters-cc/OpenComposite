@@ -365,9 +365,11 @@ void DrvOpenXR::ShutdownSession()
 		currentBackend->exitRequested = true;
 		OOVR_FAILED_XR_ABORT(xrRequestExitSession(xr_session.get()));
 		int count = 0;
-		while (currentBackend->GetSessionState() != XR_SESSION_STATE_EXITING && count++ < 10) {
-			const int durationMs = 250;
-			OOVR_LOGF("Session Exit state has not been reached yet, waiting %dms ...", durationMs);
+		currentBackend->PumpEvents();
+		while (currentBackend->GetSessionState() != XR_SESSION_STATE_EXITING && count++ < 250) {
+			const int durationMs = 10;
+			if (count == 1)
+				OOVR_LOG("Session Exit state has not been reached yet, waiting for it (2.5 s at most) ...");
 #ifdef _WIN32
 			Sleep(durationMs);
 #else
