@@ -3,6 +3,7 @@ import typing
 from typing import List
 
 import libparse
+from stubs import msvc_returns
 
 # Ugly hack to get around a recursive import only needed for type checking
 if typing.TYPE_CHECKING:
@@ -162,7 +163,7 @@ def _read_headers(interface: InterfaceDef) -> List[Function]:
     funcs = []
     with open(filename) as f:
         for line in libparse.nice_lines(f):
-            func = libparse.parseline(line, context)
+            func = libparse.parseline(msvc_returns.restore(line), context)
             if not func:
                 continue
 

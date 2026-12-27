@@ -32,6 +32,7 @@ from pathlib import Path
 #  the autocompletion system to work for our files.
 from stubs.interface_spec import InterfaceSpec
 import stubs.codegen as codegen
+import stubs.msvc_returns as msvc_returns
 import sys
 
 # path to where to find the generator files (which are the CVR*.cpp files)
@@ -42,6 +43,9 @@ headers_dir = Path(sys.argv[2])
 
 # where to output generated stubs
 output_dir = Path(sys.argv[3])
+
+# whether the compiler is GCC and the programs using the DLL are MSVC's, see msvc_returns.py
+codegen.gcc_for_msvc = "--gcc-for-msvc" in sys.argv[4:]
 
 # make sure output directory exists
 output_dir.mkdir(parents=True, exist_ok=True)
@@ -115,3 +119,12 @@ std::shared_ptr<{basename}> Get{getter}();
 {basename}* GetUnsafe{getter}();
 std::shared_ptr<{basename}> GetCreate{getter}();
 """.lstrip())
+
+# Only now, as the interfaces were parsed from these files
+if codegen.gcc_for_msvc:
+    headers = sorted((output_dir / "interfaces").glob("IVR*.h"))
+    for path in headers:
+        text = path.read_text()
+        changed = msvc_returns.change_header(text)
+        if changed != text:
+            path.write_text(changed)

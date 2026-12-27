@@ -3,6 +3,15 @@ from typing import List
 
 from stubs.interface import InterfaceDef
 from stubs.interface_spec import InterfaceSpec
+from stubs.msvc_returns import returns_struct
+
+# set by stubs.py, see msvc_returns.py
+gcc_for_msvc = False
+
+
+def _with_ret(func):
+    """The arguments of a method that is given the place for its result"""
+    return ", ".join([f"{func.return_type} *oc_ret"] + [a.type + " " + a.name for a in func.args])
 
 cflag_spec = re.compile(r"\[(?P<name>\w+)\]\s*=\s*(?P<value>.*)")
 
@@ -41,7 +50,10 @@ public:
     fi.write("\n")
 
     for func in iface.functions:
-        fi.write(f"\t{func.return_type} {func.name}({func.args_str()}) override;\n")
+        if gcc_for_msvc and returns_struct(func):
+            fi.write(f"\t{func.return_type} *{func.name}({_with_ret(func)}) override;\n")
+        else:
+            fi.write(f"\t{func.return_type} {func.name}({func.args_str()}) override;\n")
 
     fi.write("};\n")
 
@@ -104,10 +116,16 @@ std::shared_ptr<{cls}> GetCreate{getter_name}() {{
             if namespace in f.return_type:
                 return_str += f" ({f.return_type})"
 
-            fi.write(f"{f.return_type} {cname}::{f.name}({f.args_str()}) {{\n"
+            head = f"{f.return_type} {cname}::{f.name}({f.args_str()})"
+            body = f"\t{return_str} base->{f.name}({nargs});\n"
+            if gcc_for_msvc and returns_struct(f):
+                head = f"{f.return_type} *{cname}::{f.name}({_with_ret(f)})"
+                body = f"\t*oc_ret = {return_str[len('return'):].strip()}base->{f.name}({nargs});\n\treturn oc_ret;\n"
+
+            fi.write(f"{head} {{\n"
                      "\tif (oovr_global_configuration.LogAllOpenVRCalls())\n"
                      f"\t\tOOVR_LOG(\"Entered function (from interface {ver.namespace()})\");\n"
-                     f"\t{return_str} base->{f.name}({nargs});\n}}\n")
+                     f"{body}}}\n")
 
         # Generate the fntable
         _build_fntable(fi, ver)
@@ -129,6 +147,9 @@ def _build_fntable(fi, ver: InterfaceDef):
     # Generate the stub functions
     for func in ver.functions:
         call_stmt = f"return {inst_name}->{func.name}({func.args_names()});"
+        if gcc_for_msvc and returns_struct(func):  # (a plain function: GCC and MSVC agree on those)
+            args = ", ".join(["&oc_ret"] + [a.name for a in func.args])
+            call_stmt = f"{func.return_type} oc_ret; {inst_name}->{func.name}({args}); return oc_ret;"
 
         fi.write(
             f"static {func.return_type} OPENVR_FNTABLE_CALLTYPE {func_name_template % func.name}({func.args_str()}) {{ {call_stmt} }}\n")
