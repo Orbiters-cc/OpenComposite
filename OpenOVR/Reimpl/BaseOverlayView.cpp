@@ -23,7 +23,8 @@
 vr::EVROverlayError BaseOverlayView::AcquireOverlayView(vr::VROverlayHandle_t ulOverlayHandle,
     OOVR_VRNativeDevice_t* pNativeDevice, OOVR_VROverlayView_t* pOverlayView, uint32_t unOverlayViewSize)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, answered with an error");
+	return vr::VROverlayError_RequestFailed;
 }
 
 /** Release an acquired OverlayView_t
@@ -42,11 +43,11 @@ vr::EVROverlayError BaseOverlayView::ReleaseOverlayView(OOVR_VROverlayView_t* pO
 /** Posts an overlay event */
 void BaseOverlayView::PostOverlayEvent(vr::VROverlayHandle_t ulOverlayHandle, const vr::VREvent_t* pvrEvent)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, nothing done");
 }
 
 /** Determines whether this process is permitted to view an overlay's content. */
 bool BaseOverlayView::IsViewingPermitted(vr::VROverlayHandle_t ulOverlayHandle)
 {
-	STUBBED();
+	return false;
 }

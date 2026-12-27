@@ -660,7 +660,8 @@ bool BaseSystem::PollNextEventWithPose(ETrackingUniverseOrigin eOrigin, VREvent_
 
 const char* BaseSystem::GetEventTypeNameFromEnum(EVREventType eType)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, answered with 'unknown'");
+	return "VREvent_Unknown";
 }
 
 HiddenAreaMesh_t BaseSystem::GetHiddenAreaMesh(EVREye eEye, EHiddenAreaMeshType type)
@@ -782,12 +783,12 @@ const char* BaseSystem::GetControllerAxisTypeNameFromEnum(EVRControllerAxisType 
 
 bool BaseSystem::CaptureInputFocus()
 {
-	STUBBED();
+	return true; // there is no other program
 }
 
 void BaseSystem::ReleaseInputFocus()
 {
-	STUBBED();
+	// there is no other program to have it
 }
 
 bool BaseSystem::IsInputFocusCapturedByAnotherProcess()
@@ -797,7 +798,10 @@ bool BaseSystem::IsInputFocusCapturedByAnotherProcess()
 
 uint32_t BaseSystem::DriverDebugRequest(vr::TrackedDeviceIndex_t unDeviceIndex, const char* pchRequest, char* pchResponseBuffer, uint32_t unResponseBufferSize)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, answered with nothing");
+	if (pchResponseBuffer && unResponseBufferSize)
+		*pchResponseBuffer = 0;
+	return 0;
 }
 
 vr::EVRFirmwareError BaseSystem::PerformFirmwareUpdate(vr::TrackedDeviceIndex_t unDeviceIndex)
@@ -812,7 +816,7 @@ void BaseSystem::AcknowledgeQuit_Exiting()
 
 void BaseSystem::AcknowledgeQuit_UserPrompt()
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, nothing done");
 }
 
 uint32_t BaseSystem::GetAppContainerFilePaths(VR_OUT_STRING() char* pchBuffer, uint32_t unBufferSize)
@@ -839,12 +843,12 @@ HmdMatrix44_t BaseSystem::GetProjectionMatrix(EVREye eye, float znear, float zfa
 
 void BaseSystem::PerformanceTestEnableCapture(bool bEnable)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, nothing done");
 }
 
 void BaseSystem::PerformanceTestReportFidelityLevelChange(int nFidelityLevel)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, nothing done");
 }
 
 // Tracking origin stuff

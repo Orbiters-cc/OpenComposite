@@ -363,7 +363,7 @@ const char* BaseOverlay::GetOverlayErrorNameFromEnum(EVROverlayError error)
 	string msg = "Unknown overlay error code: " + to_string(error);
 	OOVR_LOG(msg.c_str());
 
-	STUBBED();
+	return "VROverlayError_Unknown";
 }
 EVROverlayError BaseOverlay::SetOverlayRenderingPid(VROverlayHandle_t ulOverlayHandle, uint32_t unPID)
 {
@@ -475,7 +475,8 @@ EVROverlayError BaseOverlay::GetOverlayWidthInMeters(VROverlayHandle_t ulOverlay
 }
 EVROverlayError BaseOverlay::SetOverlayCurvature(VROverlayHandle_t ulOverlayHandle, float fCurvature)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, nothing done");
+	return VROverlayError_None;
 }
 EVROverlayError BaseOverlay::GetOverlayCurvature(VROverlayHandle_t ulOverlayHandle, float* pfCurvature)
 {
@@ -543,7 +544,8 @@ uint32_t BaseOverlay::GetOverlayRenderModel(VROverlayHandle_t ulOverlayHandle, c
 }
 EVROverlayError BaseOverlay::SetOverlayRenderModel(VROverlayHandle_t ulOverlayHandle, const char* pchRenderModel, const HmdColor_t* pColor)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, nothing done");
+	return VROverlayError_None;
 }
 EVROverlayError BaseOverlay::GetOverlayTransformType(VROverlayHandle_t ulOverlayHandle, VROverlayTransformType* peTransformType)
 {
@@ -610,7 +612,8 @@ EVROverlayError BaseOverlay::SetOverlayTransformOverlayRelative(VROverlayHandle_
 }
 EVROverlayError BaseOverlay::SetOverlayTransformCursor(VROverlayHandle_t ulCursorOverlayHandle, const HmdVector2_t* pvHotspot)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, nothing done");
+	return VROverlayError_None;
 }
 EVROverlayError BaseOverlay::GetOverlayTransformCursor(VROverlayHandle_t ulOverlayHandle, HmdVector2_t* pvHotspot)
 {
@@ -698,15 +701,18 @@ EVROverlayError BaseOverlay::SetOverlayMouseScale(VROverlayHandle_t ulOverlayHan
 }
 bool BaseOverlay::ComputeOverlayIntersection(VROverlayHandle_t ulOverlayHandle, const OOVR_VROverlayIntersectionParams_t* pParams, OOVR_VROverlayIntersectionResults_t* pResults)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, answered with no");
+	return false;
 }
 bool BaseOverlay::HandleControllerOverlayInteractionAsMouse(VROverlayHandle_t ulOverlayHandle, TrackedDeviceIndex_t unControllerDeviceIndex)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, answered with no");
+	return false;
 }
 bool BaseOverlay::IsHoverTargetOverlay(VROverlayHandle_t ulOverlayHandle)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, answered with no");
+	return false;
 }
 VROverlayHandle_t BaseOverlay::GetGamepadFocusOverlay()
 {
@@ -714,11 +720,13 @@ VROverlayHandle_t BaseOverlay::GetGamepadFocusOverlay()
 }
 EVROverlayError BaseOverlay::SetGamepadFocusOverlay(VROverlayHandle_t ulNewFocusOverlay)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, nothing done");
+	return VROverlayError_None;
 }
 EVROverlayError BaseOverlay::SetOverlayNeighbor(EOverlayDirection eDirection, VROverlayHandle_t ulFrom, VROverlayHandle_t ulTo)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, nothing done");
+	return VROverlayError_None;
 }
 EVROverlayError BaseOverlay::MoveGamepadFocusToNeighbor(EOverlayDirection eDirection, VROverlayHandle_t ulFrom)
 {
@@ -1001,5 +1009,7 @@ EVROverlayError BaseOverlay::GetOverlayPreCurvePitch(vr::VROverlayHandle_t ulOve
 
 EVROverlayError BaseOverlay::WaitFrameSync(uint32_t nTimeoutMs)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, a frame's time is waited");
+	Sleep(std::min<uint32_t>(nTimeoutMs, 11));
+	return VROverlayError_None;
 }

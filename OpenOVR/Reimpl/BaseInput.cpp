@@ -1973,11 +1973,26 @@ EVRInputError BaseInput::GetBoneCount(VRActionHandle_t action, uint32_t* pBoneCo
 }
 EVRInputError BaseInput::GetBoneHierarchy(VRActionHandle_t action, VR_ARRAY_COUNT(unIndexArayCount) BoneIndex_t* pParentIndices, uint32_t unIndexArayCount)
 {
-	STUBBED();
+	static const BoneIndex_t parents[eBone_Count] = {
+		-1, eBone_Root,
+		eBone_Wrist, eBone_Thumb0, eBone_Thumb1, eBone_Thumb2,
+		eBone_Wrist, eBone_IndexFinger0, eBone_IndexFinger1, eBone_IndexFinger2, eBone_IndexFinger3,
+		eBone_Wrist, eBone_MiddleFinger0, eBone_MiddleFinger1, eBone_MiddleFinger2, eBone_MiddleFinger3,
+		eBone_Wrist, eBone_RingFinger0, eBone_RingFinger1, eBone_RingFinger2, eBone_RingFinger3,
+		eBone_Wrist, eBone_PinkyFinger0, eBone_PinkyFinger1, eBone_PinkyFinger2, eBone_PinkyFinger3,
+		eBone_Root, eBone_Root, eBone_Root, eBone_Root, eBone_Root // the auxiliary bones
+	};
+	if (!pParentIndices || unIndexArayCount < eBone_Count)
+		return VRInputError_BufferTooSmall;
+	std::copy(std::begin(parents), std::end(parents), pParentIndices);
+	return VRInputError_None;
 }
 EVRInputError BaseInput::GetBoneName(VRActionHandle_t action, BoneIndex_t nBoneIndex, VR_OUT_STRING() char* pchBoneName, uint32_t unNameBufferSize)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, answered with an error");
+	if (pchBoneName && unNameBufferSize)
+		*pchBoneName = 0;
+	return VRInputError_InvalidParam;
 }
 EVRInputError BaseInput::GetSkeletalReferenceTransforms(VRActionHandle_t actionHandle, EVRSkeletalTransformSpace eTransformSpace, EVRSkeletalReferencePose eReferencePose, VR_ARRAY_COUNT(unTransformArrayCount) VRBoneTransform_t* pTransformArray, uint32_t unTransformArrayCount)
 {
@@ -2239,24 +2254,32 @@ EVRInputError BaseInput::GetSkeletalBoneDataCompressed(VRActionHandle_t action, 
     EVRSkeletalMotionRange eMotionRange, VR_OUT_BUFFER_COUNT(unCompressedSize) void* pvCompressedData, uint32_t unCompressedSize,
     uint32_t* punRequiredCompressedSize, VRInputValueHandle_t ulRestrictToDevice)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, answered with an error");
+	if (punRequiredCompressedSize)
+		*punRequiredCompressedSize = 0;
+	return VRInputError_NoData;
 }
 EVRInputError BaseInput::GetSkeletalBoneDataCompressed(VRActionHandle_t action, EVRSkeletalMotionRange eMotionRange,
     VR_OUT_BUFFER_COUNT(unCompressedSize) void* pvCompressedData, uint32_t unCompressedSize, uint32_t* punRequiredCompressedSize)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, answered with an error");
+	if (punRequiredCompressedSize)
+		*punRequiredCompressedSize = 0;
+	return VRInputError_NoData;
 }
 EVRInputError BaseInput::DecompressSkeletalBoneData(void* pvCompressedBuffer, uint32_t unCompressedBufferSize,
     EVRSkeletalTransformSpace* peTransformSpace, VR_ARRAY_COUNT(unTransformArrayCount) VRBoneTransform_t* pTransformArray,
     uint32_t unTransformArrayCount)
 {
 
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, answered with an error");
+	return VRInputError_InvalidCompressedData;
 }
 EVRInputError BaseInput::DecompressSkeletalBoneData(const void* pvCompressedBuffer, uint32_t unCompressedBufferSize, EVRSkeletalTransformSpace eTransformSpace,
     VR_ARRAY_COUNT(unTransformArrayCount) VRBoneTransform_t* pTransformArray, uint32_t unTransformArrayCount)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, answered with an error");
+	return VRInputError_InvalidCompressedData;
 }
 
 EVRInputError BaseInput::TriggerHapticVibrationAction(VRActionHandle_t action, float fStartSecondsFromNow, float fDurationSeconds,
@@ -2502,20 +2525,23 @@ EVRInputError BaseInput::GetActionBindingInfo(VRActionHandle_t actionHandle, OOV
 
 EVRInputError BaseInput::ShowActionOrigins(VRActionSetHandle_t actionSetHandle, VRActionHandle_t ulActionHandle)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("There is no such window here, nothing done");
+	return VRInputError_None;
 }
 EVRInputError BaseInput::ShowBindingsForActionSet(VR_ARRAY_COUNT(unSetCount) VRActiveActionSet_t* pSets, uint32_t unSizeOfVRSelectedActionSet_t,
     uint32_t unSetCount, VRInputValueHandle_t originToHighlight)
 {
 
-	STUBBED();
+	OOVR_LOG_ONCE("There is no such window here, nothing done");
+	return VRInputError_None;
 }
 
 EVRInputError BaseInput::GetComponentStateForBinding(const char* pchRenderModelName, const char* pchComponentName,
     const OOVR_InputBindingInfo_t* pOriginInfo, uint32_t unBindingInfoSize, uint32_t unBindingInfoCount,
     vr::RenderModel_ComponentState_t* pComponentState)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, answered with an error");
+	return VRInputError_NoData;
 }
 
 bool BaseInput::IsUsingLegacyInput()
@@ -2528,7 +2554,8 @@ bool BaseInput::IsUsingLegacyInput()
 EVRInputError BaseInput::OpenBindingUI(const char* pchAppKey, VRActionSetHandle_t ulActionSetHandle,
     VRInputValueHandle_t ulDeviceHandle, bool bShowOnDesktop)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("There is no such window here, nothing done");
+	return VRInputError_None;
 }
 
 EVRInputError BaseInput::GetBindingVariant(vr::VRInputValueHandle_t ulDevicePath, char* pchVariantArray, uint32_t unVariantArraySize)

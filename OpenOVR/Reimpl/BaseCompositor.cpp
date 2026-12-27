@@ -348,12 +348,15 @@ uint32_t BaseCompositor::GetFrameTimings(vr::Compositor_FrameTiming* pTiming, ui
 
 float BaseCompositor::GetFrameTimeRemaining()
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not measured, answered with none");
+	return 0;
 }
 
 void BaseCompositor::GetCumulativeStats(OOVR_Compositor_CumulativeStats* pStats, uint32_t nStatsSizeInBytes)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not counted, answered with zeros");
+	if (pStats)
+		memset(pStats, 0, nStatsSizeInBytes);
 }
 
 void BaseCompositor::FadeToColor(float fSeconds, float fRed, float fGreen, float fBlue, float fAlpha, bool bBackground)
@@ -405,27 +408,27 @@ void BaseCompositor::CompositorBringToFront()
 
 void BaseCompositor::CompositorGoToBack()
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, nothing done");
 }
 
 void BaseCompositor::CompositorQuit()
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, nothing done");
 }
 
 bool BaseCompositor::IsFullscreen()
 {
-	STUBBED();
+	return false;
 }
 
 uint32_t BaseCompositor::GetCurrentSceneFocusProcess()
 {
-	STUBBED();
+	return GetCurrentProcessId(); // there is no other program
 }
 
 uint32_t BaseCompositor::GetLastFrameRenderer()
 {
-	STUBBED();
+	return GetCurrentProcessId(); // there is no other program
 }
 
 bool BaseCompositor::CanRenderScene()
@@ -435,22 +438,22 @@ bool BaseCompositor::CanRenderScene()
 
 void BaseCompositor::ShowMirrorWindow()
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, nothing done");
 }
 
 void BaseCompositor::HideMirrorWindow()
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, nothing done");
 }
 
 bool BaseCompositor::IsMirrorWindowVisible()
 {
-	STUBBED();
+	return false;
 }
 
 void BaseCompositor::CompositorDumpImages()
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, nothing done");
 }
 
 bool BaseCompositor::ShouldAppRenderWithLowResources()
@@ -555,12 +558,12 @@ ovr_enum_t BaseCompositor::SubmitExplicitTimingData()
 
 bool BaseCompositor::IsMotionSmoothingSupported()
 {
-	STUBBED();
+	return false;
 }
 
 bool BaseCompositor::IsMotionSmoothingEnabled()
 {
-	STUBBED();
+	return false;
 }
 
 bool BaseCompositor::IsCurrentSceneFocusAppLoading()

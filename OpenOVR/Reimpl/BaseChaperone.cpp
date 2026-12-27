@@ -54,7 +54,7 @@ bool BaseChaperone::GetPlayAreaRect(HmdQuad_t* rect)
 }
 void BaseChaperone::ReloadInfo(void)
 {
-	STUBBED();
+	// nothing is kept that could be loaded again
 }
 void BaseChaperone::SetSceneColor(HmdColor_t color)
 {
@@ -62,7 +62,11 @@ void BaseChaperone::SetSceneColor(HmdColor_t color)
 }
 void BaseChaperone::GetBoundsColor(HmdColor_t* pOutputColorArray, int nNumOutputColors, float flCollisionBoundsFadeDistance, HmdColor_t* pOutputCameraColor)
 {
-	STUBBED();
+	OOVR_LOG_ONCE("Not implemented, answered with a clear white");
+	for (int i = 0; pOutputColorArray && i < nNumOutputColors; i++)
+		pOutputColorArray[i] = HmdColor_t{ 1, 1, 1, 0 };
+	if (pOutputCameraColor)
+		*pOutputCameraColor = HmdColor_t{ 1, 1, 1, 0 };
 }
 bool BaseChaperone::AreBoundsVisible()
 {
