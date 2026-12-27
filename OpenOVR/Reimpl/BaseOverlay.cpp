@@ -135,6 +135,16 @@ int BaseOverlay::_BuildLayers(XrCompositionLayerBaseHeader* sceneLayer, XrCompos
 				continue;
 			}
 
+			// Its swapchain went with the session it was made in. The texture is still the game's, so copy it again.
+			if (overlay.compositor.expired()) {
+				overlay.layerQuad.subImage.swapchain = XR_NULL_HANDLE;
+				SetOverlayTexture((VROverlayHandle_t)kv.second, &overlay.texture);
+				if ((uint64_t)overlay.layerQuad.subImage.swapchain == 0)
+					continue;
+			}
+			// ... and so did the space
+			overlay.layerQuad.space = xr_space_from_ref_space_type(GetUnsafeBaseSystem()->currentSpace);
+
 			const XrRect2Di& srcSize = overlay.layerQuad.subImage.imageRect;
 			if (srcSize.extent.height <= 8 && srcSize.extent.width <= 8) {
 				// Hack for F1 22 which creates a low res texture to fade between scenes
