@@ -1,0 +1,31 @@
+Parts of GCC's C++ library that carry a notice of their own besides GCC's licence and exception.
+
+Containers and algorithms, from the Standard Template Library:
+
+  Copyright (c) 1994
+  Hewlett-Packard Company
+
+  Permission to use, copy, modify, distribute and sell this software
+  and its documentation for any purpose is hereby granted without fee,
+  provided that the above copyright notice appear in all copies and
+  that both that copyright notice and this permission notice appear
+  in supporting documentation.  Hewlett-Packard Company makes no
+  representations about the suitability of this software for any
+  purpose.  It is provided "as is" without express or implied warranty.
+
+  Copyright (c) 1996-1999
+  Silicon Graphics Computer Systems, Inc.
+
+  Permission to use, copy, modify, distribute and sell this software
+  and its documentation for any purpose is hereby granted without fee,
+  provided that the above copyright notice appear in all copies and
+  that both that copyright notice and this permission notice appear
+  in supporting documentation.  Silicon Graphics makes no
+  representations about the suitability of this software for any
+  purpose.  It is provided "as is" without express or implied warranty.
+
+shared_ptr, from Boost 1.32.0, under the Boost Software License 1.0 (its text is with "XR_MNDX_xdev_space"):
+
+  Copyright (c) 2001, 2002, 2003 Peter Dimov and Multi Media Ltd.
+  Copyright (C) 1998, 1999 Greg Colvin and Beman Dawes.
+  Copyright (C) 2001, 2002, 2003 Peter Dimov
