@@ -7,3 +7,6 @@
 [submodule "libs/libunwind"]
 	path = libs/libunwind
 	url = https://github.com/libunwind/libunwind.git
+[submodule "libs/vulkan-headers"]
+	path = libs/vulkan-headers
+	url = https://github.com/KhronosGroup/Vulkan-Headers.git

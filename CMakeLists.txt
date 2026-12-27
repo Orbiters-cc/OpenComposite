@@ -92,7 +92,13 @@ target_include_directories(OpenVR INTERFACE OpenVRHeaders) # TODO make this priv
 # === Vulkan ===
 add_library(Vulkan INTERFACE)
 
-if (WIN32)
+if (MINGW)
+	# Khronos' own headers, and an import library made of the functions we call: nothing to download, nothing that is not source
+	target_include_directories(Vulkan INTERFACE libs/vulkan-headers/include)
+	execute_process(COMMAND ${CMAKE_DLLTOOL} -d ${CMAKE_CURRENT_SOURCE_DIR}/scripts/mingw/vulkan-1.def -l ${CMAKE_BINARY_DIR}/libvulkan-1.a COMMAND_ERROR_IS_FATAL ANY)
+	target_link_libraries(Vulkan INTERFACE ${CMAKE_BINARY_DIR}/libvulkan-1.a)
+	target_compile_definitions(Vulkan INTERFACE -DVK_USE_PLATFORM_WIN32_KHR)
+elseif (WIN32)
 	# On Windows, use the bundled copy
 	target_include_directories(Vulkan INTERFACE libs/vulkan/Include) # TODO make this private and put the public headers elsewhere
 	if ("${CMAKE_SIZEOF_VOID_P}" EQUAL "8")
