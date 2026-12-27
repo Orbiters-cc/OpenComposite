@@ -30,6 +30,7 @@ XrExt::XrExt(XrGraphicsApiSupportedFlags apis, const std::vector<const char*>& e
 	bool hasVisMask = false;
 	bool hasHandTracking = false;
 	bool xdevSpace = false;
+	bool hasRefreshRate = false;
 	for (const char* ext : extensions) {
 		if (strcmp(ext, XR_KHR_VISIBILITY_MASK_EXTENSION_NAME) == 0)
 			hasVisMask = true;
@@ -39,6 +40,8 @@ XrExt::XrExt(XrGraphicsApiSupportedFlags apis, const std::vector<const char*>& e
 			supportsG2Controller = true;
 		if (strcmp(ext, XR_MNDX_XDEV_SPACE_EXTENSION_NAME) == 0)
 			xdevSpace = true;
+		if (strcmp(ext, XR_FB_DISPLAY_REFRESH_RATE_EXTENSION_NAME) == 0)
+			hasRefreshRate = true;
 	}
 
 #define XR_BIND(name, function) OOVR_FAILED_XR_ABORT(xrGetInstanceProcAddr(xr_instance, #name, (PFN_xrVoidFunction*)&this->function))
@@ -46,6 +49,9 @@ XrExt::XrExt(XrGraphicsApiSupportedFlags apis, const std::vector<const char*>& e
 
 	if (hasVisMask)
 		XR_BIND_OPT(xrGetVisibilityMaskKHR, pfnXrGetVisibilityMaskKHR);
+
+	if (hasRefreshRate)
+		XR_BIND_OPT(xrGetDisplayRefreshRateFB, pfnXrGetDisplayRefreshRateFB);
 
 	if (hasHandTracking) {
 		XR_BIND(xrCreateHandTrackerEXT, pfnXrCreateHandTrackerExt);
@@ -126,6 +132,14 @@ XrSessionGlobals::XrSessionGlobals()
 XrTime XrSessionGlobals::GetBestTime()
 {
 	return nextPredictedFrameTime > 1 ? nextPredictedFrameTime : latestTime;
+}
+
+float XrSessionGlobals::GetDisplayFrequency()
+{
+	float rate = 0;
+	if (xr_ext->xrGetDisplayRefreshRateFB_Available() && XR_SUCCEEDED(xr_ext->xrGetDisplayRefreshRateFB(xr_session.get(), &rate)) && rate > 0)
+		return rate;
+	return framePeriod > 0 ? (float)(1e9 / (double)framePeriod) : 90.0f;
 }
 
 XruCachedViews XrSessionGlobals::GetCachedViews(XrSpace space)

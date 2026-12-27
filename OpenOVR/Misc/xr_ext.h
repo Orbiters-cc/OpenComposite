@@ -61,6 +61,13 @@ static const XrGraphicsApiSupportedFlags XR_SUPPORTED_GRAPHICS_API_VK = 0x0010;
  *
  * See https://github.com/microsoft/OpenXR-MixedReality/issues/32
  */
+// From the registry, for the bundled headers are older than it
+#ifndef XR_FB_display_refresh_rate
+#define XR_FB_display_refresh_rate 1
+#define XR_FB_DISPLAY_REFRESH_RATE_EXTENSION_NAME "XR_FB_display_refresh_rate"
+typedef XrResult(XRAPI_PTR* PFN_xrGetDisplayRefreshRateFB)(XrSession session, float* displayRefreshRate);
+#endif
+
 class XrExt {
 public:
 	XrExt(XrGraphicsApiSupportedFlags apis, const std::vector<const char*>& extensions);
@@ -78,6 +85,13 @@ public:
 	{
 		OOVR_FALSE_ABORT(pfnXrGetVisibilityMaskKHR);
 		return pfnXrGetVisibilityMaskKHR(session, viewConfigurationType, viewIndex, visibilityMaskType, visibilityMask);
+	}
+
+	bool xrGetDisplayRefreshRateFB_Available() { return pfnXrGetDisplayRefreshRateFB != nullptr; }
+	XrResult xrGetDisplayRefreshRateFB(XrSession session, float* displayRefreshRate)
+	{
+		OOVR_FALSE_ABORT(pfnXrGetDisplayRefreshRateFB);
+		return pfnXrGetDisplayRefreshRateFB(session, displayRefreshRate);
 	}
 
 	bool handTrackingExtensionAvailable() { return pfnXrCreateHandTrackerExt != nullptr; }
@@ -209,6 +223,7 @@ public:
 
 private:
 	PFN_xrGetVisibilityMaskKHR pfnXrGetVisibilityMaskKHR = nullptr;
+	PFN_xrGetDisplayRefreshRateFB pfnXrGetDisplayRefreshRateFB = nullptr;
 	PFN_xrCreateHandTrackerEXT pfnXrCreateHandTrackerExt = nullptr;
 	PFN_xrDestroyHandTrackerEXT pfnXrDestroyHandTrackerExt = nullptr;
 	PFN_xrLocateHandJointsEXT pfnXrLocateHandJointsExt = nullptr;

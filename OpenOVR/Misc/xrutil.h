@@ -60,6 +60,15 @@ public:
 	// Set by XrBackend
 	XrTime nextPredictedFrameTime = 1;
 
+	// How long a frame lasts, in nanoseconds: set by XrBackend with the first frame, zero until then
+	XrDuration framePeriod = 0;
+
+	/**
+	 * The headset's frames per second: from XR_FB_display_refresh_rate, or if the runtime doesn't have that from
+	 * the frames themselves (which some runtimes make longer for a slow game), or before the first of them 90.
+	 */
+	float GetDisplayFrequency();
+
 	/**
 	 * The latest time we've observed from the runtime. This will be set before a frame is submitted, so for
 	 * stuff that needs a time (but it probably doesn't matter much) this can be used.

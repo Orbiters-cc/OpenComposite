@@ -409,6 +409,7 @@ void XrBackend::WaitForTrackingData()
 		auto lock = xr_session.lock_shared();
 		OOVR_FAILED_XR_ABORT(xrWaitFrame(xr_session.get(), &waitInfo, &state));
 		xr_gbl->nextPredictedFrameTime = state.predictedDisplayTime;
+		xr_gbl->framePeriod = state.predictedDisplayPeriod;
 
 		// FIXME loop until this returns true?
 		// OOVR_FALSE_ABORT(state.shouldRender);
@@ -582,6 +583,7 @@ IBackend::openvr_enum_t XrBackend::SetSkyboxOverride(const vr::Texture_t* pTextu
 
 		OOVR_FAILED_XR_ABORT(xrWaitFrame(xr_session.get(), &waitInfo, &state));
 		xr_gbl->nextPredictedFrameTime = state.predictedDisplayTime;
+		xr_gbl->framePeriod = state.predictedDisplayPeriod;
 
 		// This submits a frame when a skybox override is set. This is designed around rFactor2 where the skybox is used as
 		// a loading screen and is frequently updated, and most other games probably behave in a similar manner. It'd be
@@ -669,7 +671,7 @@ bool XrBackend::GetFrameTiming(OOVR_Compositor_FrameTiming* pTiming, uint32_t un
 		pTiming->m_flCompositorIdleCpuMs = 0.1f;
 
 		/** Miscellaneous measured intervals. */
-		pTiming->m_flClientFrameIntervalMs = 11.1f; // time between calls to WaitGetPoses
+		pTiming->m_flClientFrameIntervalMs = 1000 / xr_gbl->GetDisplayFrequency(); // time between calls to WaitGetPoses
 		pTiming->m_flPresentCallCpuMs = 0.0f; // time blocked on call to present (usually 0.0, but can go long)
 		pTiming->m_flWaitForPresentCpuMs = 0.0f; // time spent spin-waiting for frame index to change (not near-zero indicates wait object failure)
 		pTiming->m_flSubmitFrameMs = 0.0f; // time spent in IVRCompositor::Submit (not near-zero indicates driver issue)

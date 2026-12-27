@@ -222,6 +222,9 @@ IBackend* DrvOpenXR::CreateOpenXRBackend(const char* startupInfo)
 	if (availableExtensions.count(XR_KHR_VISIBILITY_MASK_EXTENSION_NAME))
 		extensions.push_back(XR_KHR_VISIBILITY_MASK_EXTENSION_NAME);
 
+	if (availableExtensions.count(XR_FB_DISPLAY_REFRESH_RATE_EXTENSION_NAME))
+		extensions.push_back(XR_FB_DISPLAY_REFRESH_RATE_EXTENSION_NAME);
+
 	if (availableExtensions.count(XR_EXT_HAND_TRACKING_EXTENSION_NAME))
 		extensions.push_back(XR_EXT_HAND_TRACKING_EXTENSION_NAME);
 
