@@ -17,6 +17,13 @@ using glm::vec3;
 
 using namespace vr;
 
+// Up to IVROverlay_020 a flag is given by its number, afterwards by its bit; those from 1 << 6 on can only be the latter.
+static uint64_t flag_bit(uint32_t flag)
+{
+	return flag >= 64 ? flag : 1uLL << flag;
+}
+constexpr uint64_t kIsPremultiplied = 1uLL << 21; // VROverlayFlags_IsPremultiplied, since IVROverlay_024
+
 // Class to represent an overlay
 class BaseOverlay::OverlayData {
 public:
@@ -151,6 +158,11 @@ int BaseOverlay::_BuildLayers(XrCompositionLayerBaseHeader* sceneLayer, XrCompos
 			}
 			overlay.layerQuad.size.width = overlay.widthMeters * scale.x;
 			overlay.layerQuad.size.height = overlay.widthMeters * scale.y / aspect;
+
+			// OpenVR's colours are not multiplied with their alpha unless the overlay says so, OpenXR's are unless the layer does.
+			overlay.layerQuad.layerFlags = XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT;
+			if (!(overlay.flags & kIsPremultiplied))
+				overlay.layerQuad.layerFlags |= XR_COMPOSITION_LAYER_UNPREMULTIPLIED_ALPHA_BIT;
 
 			// Finally, add it to the list of layers to be sent to LibOVR
 			overlay.layerQuad.pose = { G2X_quat(glm::normalize(glm::quat_cast(axes))), { t[0][3], t[1][3], t[2][3] } };
@@ -356,9 +368,9 @@ EVROverlayError BaseOverlay::SetOverlayFlag(VROverlayHandle_t ulOverlayHandle, V
 	USEH();
 
 	if (bEnabled) {
-		overlay->flags |= 1uLL << eOverlayFlag;
+		overlay->flags |= flag_bit(eOverlayFlag);
 	} else {
-		overlay->flags &= ~(1uLL << eOverlayFlag);
+		overlay->flags &= ~flag_bit(eOverlayFlag);
 	}
 
 	return VROverlayError_None;
@@ -367,7 +379,7 @@ EVROverlayError BaseOverlay::GetOverlayFlag(VROverlayHandle_t ulOverlayHandle, V
 {
 	USEH();
 
-	*pbEnabled = (overlay->flags & (1uLL << eOverlayFlag)) != 0uLL;
+	*pbEnabled = (overlay->flags & flag_bit(eOverlayFlag)) != 0uLL;
 
 	return VROverlayError_None;
 }
