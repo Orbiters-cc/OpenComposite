@@ -52,8 +52,8 @@ COMPONENTS = [
      r"src/assets/(Left|Right)Hand\.obj", r"Oculus", []),
     ("Tracker model", "CC-BY-4.0", "\"HTC Vive Tracker\" by Marco_Romero, https://skfb.ly/67p6q. Turned by OpenComposite into an OBJ file. No warranty. https://creativecommons.org/licenses/by/4.0/",
      r"src/assets/ViveTracker3\.obj", None, []),
-    ("Letters of the keyboard", "Ubuntu Font Licence 1.0", "\"Ubuntu derivative OpenComposite keyboard\": a picture of the letters of the Ubuntu font at one size, made by OpenComposite with SudoFont.",
-     r"src/assets/Ubuntu-30.*", None, ["=Copyright 2010, 2011 Canonical Ltd.", NOTES + "ubuntu-font-licence.txt"]),
+    ("Letters of the keyboard", "Apache-2.0", "from Roboto by Google Inc., https://github.com/googlefonts/roboto-2. Changed: Orbiters made a picture of its letters at one size (scripts/keyboard_letters.py).",
+     r"src/assets/Roboto-40.*", None, ["=Copyright 2015 Google Inc. All Rights Reserved.", "assets/LICENSE_ROBOTO.txt"]),
     ("GCC's runtime libraries", "GPL-3.0-or-later with the GCC Runtime Library Exception 3.1", "by the Free Software Foundation: parts of libstdc++ and libgcc that every program built with GCC carries.",
      r"gcc/.*|mingw/include/stdarg\.h", r"Free Software Foundation|Dimov|Colvin|1994$|1996|1997$|1998$|1999$|Jungman", [NOTES + "gcc-runtime-exception.txt", NOTES + "gcc-library-parts.txt"]),
     ("winpthreads", "MIT and BSD-3-Clause", "by the mingw-w64 project and Lockless Inc.",
@@ -178,7 +178,7 @@ THIS IS A CHANGED VERSION. Orbiters changed it for Obelisk between 2026-12-27 an
 up to {commit[:12]} at {FORK}. The original is at {UPSTREAM}; its authors have nothing to do with this version and cannot help with it.
 
 It is free software under the GNU General Public License, version 3 or later (LICENSE.txt), and comes with NO WARRANTY. SOURCE.txt says where its source is.
-OpenVR, SteamVR, Oculus, HTC Vive, Ubuntu and OpenXR are names of their owners, who have not approved of this.
+OpenVR, SteamVR, Oculus, HTC Vive, Roboto and OpenXR are names of their owners, who have not approved of this.
 
 The DLL also contains, wholly or in part:
 """]
@@ -217,6 +217,8 @@ def main():
         with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
             tar.extractall(tmp)
         src, build = tmp / f"{name}-source", tmp / "build"
+        if subprocess.run([sys.executable, str(src / "scripts/keyboard_letters.py"), "--check"]).returncode:
+            sys.exit(1)
         done = subprocess.run([str(src / "scripts/mingw/build.sh"), str(build), a.jobs], env=dict(os.environ, OC_VERSION=commit[:12]), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         if done.returncode:
             sys.exit("The packed source does not build:\n" + done.stdout[-3000:])

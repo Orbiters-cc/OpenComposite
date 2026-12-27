@@ -13,5 +13,10 @@ Tracker model
 is licensed under Creative Commons Attribution 
 (http://creativecommons.org/licenses/by/4.0/).
 
-The Ubuntu font has been packaged for use with the keyboard, and has been converted via SudoFont
-https://github.com/SudoMike/SudoFont
+Letters of the keyboard
+
+Roboto-Regular.ttf is Roboto 2.138, Copyright 2015 Google Inc., Apache License 2.0 (LICENSE_ROBOTO.txt), unchanged:
+src/hinted/Roboto-Regular.ttf of https://github.com/googlefonts/roboto-2 at ab4876f650a4aeb9b661c83fee47f908c739bb70
+SHA-256 56a45233d29f11b4dfb86d248e921939d115778f87325e7ae8cc108383d6664d
+
+Roboto-40.sfn and Roboto-40-texture.png are made from it by scripts/keyboard_letters.py, at one size and in two colours.

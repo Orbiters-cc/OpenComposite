@@ -13,7 +13,7 @@
 #define RES_O_VIVE_TRACKER 3
 
 // Fonts
-#define RES_O_FNT_UBUNTU 4
+#define RES_O_FNT_KEYBOARD 4
 
 // Keyboard layouts
 #define RES_O_KB_EN_GB 5
@@ -24,5 +24,5 @@
 	f(RES_O_HAND_LEFT) \
 	f(RES_O_HAND_RIGHT) \
 	f(RES_O_VIVE_TRACKER) \
-	f(RES_O_FNT_UBUNTU) \
+	f(RES_O_FNT_KEYBOARD) \
 	f(RES_O_KB_EN_GB) // clang-format on
