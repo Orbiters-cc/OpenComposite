@@ -45,6 +45,7 @@
 #include <chrono>
 #include <cinttypes>
 #include <mutex>
+#include <thread>
 
 using namespace vr;
 
@@ -394,6 +395,10 @@ void XrBackend::WaitForTrackingData()
 	// Make sure the OpenXR session is active before doing anything else, and if not then skip
 	if (!sessionActive) {
 		renderingFrame = false;
+
+		// Games rely on this call to set their pace. While no picture is wanted (the headset is off, or the session
+		// is ending) they'd otherwise run as fast as the GPU goes.
+		std::this_thread::sleep_for(std::chrono::milliseconds(11));
 		return;
 	}
 
