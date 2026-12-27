@@ -135,7 +135,13 @@ std::string GetEnv(const std::string& var)
 #ifdef ANDROID
 #include <android/log.h>
 #else
-static std::ofstream stream;
+// Made at its first use and never taken down: Config's constructor writes to the log before main, and in which order the globals of
+// different files are constructed is up to the linker.
+static std::ofstream& log_stream()
+{
+	static std::ofstream* stream = new std::ofstream();
+	return *stream;
+}
 
 #ifdef __GLIBCXX__
 #include <ext/stdio_filebuf.h>
@@ -164,7 +170,7 @@ static FILE* cfile(std::ofstream& ofs)
 
 static void init_stream()
 {
-	if (!stream.is_open()) {
+	if (!log_stream().is_open()) {
 		string outputFilePath = "opencomposite.log";
 
 		// Try and write to standard location
@@ -188,9 +194,9 @@ static void init_stream()
 			outputFilePath = outputFolder + "/" + outputFilePath;
 #endif
 
-		stream.open(outputFilePath.c_str());
+		log_stream().open(outputFilePath.c_str());
 #ifdef __GLIBCXX__
-		stream_fd.store(fileno(cfile(stream)), std::memory_order::seq_cst);
+		stream_fd.store(fileno(cfile(log_stream())), std::memory_order::seq_cst);
 #endif
 	}
 }
@@ -257,7 +263,7 @@ void oovr_log_raw(const char* file, long line, const char* func, const char* msg
 	__android_log_print(ANDROID_LOG_INFO, "OpenComposite", "%s:%d \t %s", func, line, msg);
 #else
 	init_stream();
-	stream << "[" << format_time() << "] " << func << ":" << line << "\t- " << (msg ? msg : "NULL") << std::endl;
+	log_stream() << "[" << format_time() << "] " << func << ":" << line << "\t- " << (msg ? msg : "NULL") << std::endl;
 
 	// Write it to stdout
 	// TODO on Windows, write it into the debug log
@@ -309,7 +315,7 @@ OC_NORETURN void oovr_abort_raw_va(const char* file, long line, const char* func
 #ifdef ANDROID
 	__android_log_print(ANDROID_LOG_ERROR, "OpenComposite", "ERROR: %s:%d \t %s", func, line, buff);
 #else
-	stream << std::flush;
+	log_stream() << std::flush;
 #endif
 
 	OOVR_MESSAGE(buff, title);
