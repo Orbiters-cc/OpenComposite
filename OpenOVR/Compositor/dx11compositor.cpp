@@ -265,6 +265,7 @@ void DX11Compositor::CheckCreateSwapChain(const vr::Texture_t* texture, const vr
 			OOVR_LOGF("Creating resolver textures for MSAA source with sample count x%d", srcDesc.SampleDesc.Count);
 			D3D11_TEXTURE2D_DESC resDesc = srcDesc;
 			resDesc.SampleDesc.Count = 1;
+			resDesc.ArraySize = 1; // only ever holds this eye
 
 			resolvedMSAATextures.resize(imageCount, nullptr);
 
@@ -388,10 +389,14 @@ void DX11Compositor::CopyToSwapchain(const vr::Texture_t* texture, const vr::VRT
 		// Apparently SteamVR supports apps just sending array textures without specifying what's what.
 		const int arrayIndex = (srcDesc.ArraySize > 1 && eye.has_value()) ? static_cast<int>(*eye) : 0;
 		if (srcDesc.SampleDesc.Count > 1) {
-			D3D11_TEXTURE2D_DESC resDesc = srcDesc;
-			resDesc.SampleDesc.Count = 1;
-			context->ResolveSubresource(resolvedMSAATextures[currentIndex], 0, src, arrayIndex, resDesc.Format);
-			context->CopySubresourceRegion(imagesHandles[currentIndex].texture, 0, 0, 0, 0, resolvedMSAATextures[currentIndex], arrayIndex, &sourceRegion);
+			// (the format has to be a typed one, and Unity's textures are typeless)
+			const auto format = (DXGI_FORMAT)createInfo.format;
+			if (!bounds && srcDesc.Width == createInfo.width && srcDesc.Height == createInfo.height) {
+				context->ResolveSubresource(imagesHandles[currentIndex].texture, 0, src, arrayIndex, format);
+			} else {
+				context->ResolveSubresource(resolvedMSAATextures[currentIndex], 0, src, arrayIndex, format);
+				context->CopySubresourceRegion(imagesHandles[currentIndex].texture, 0, 0, 0, 0, resolvedMSAATextures[currentIndex], 0, &sourceRegion);
+			}
 		} else {
 			context->CopySubresourceRegion(imagesHandles[currentIndex].texture, 0, 0, 0, 0, src, arrayIndex, &sourceRegion);
 		}
